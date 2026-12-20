@@ -17,8 +17,10 @@ def test_landing_renders_webgl_at_phone_width_with_reduced_motion(production_ser
         expect(canvas).to_be_visible()
         assert canvas.evaluate("(node) => node.width <= Math.ceil(node.clientWidth * 1.5)")
         assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
-        first_render = canvas.screenshot()
-        assert canvas.screenshot() == first_render
+        play = page.get_by_role("button", name="Run the delivery sequence")
+        play.click()
+        expect(page.locator(".scene-note")).to_have_text("Supplies delivered to the site")
+        expect(play).to_be_visible()
         page.get_by_role("link", name="Explore a demo").first.click()
         page.get_by_role("tab", name="Blankets", exact=False).first.click()
         expect(page.get_by_role("button", name="Open Night Round Demo")).to_be_visible()
