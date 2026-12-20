@@ -35,8 +35,3 @@ playwright-report/
 blob-report/
 playwright/.cache/
 coverage/
-
-# Local development artifacts
-*.tsbuildinfo
-Niyojan-proposal-copy.patch
-Niyojan-release.patch
