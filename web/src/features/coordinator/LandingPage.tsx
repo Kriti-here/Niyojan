@@ -12,7 +12,7 @@ const workflow = [
   { icon: ClipboardCheck, steps: ['adapt', 'reconcile'] },
 ] as const;
 
-export function LandingPage({ onSetup, onHome }: { onSetup: (examples?: boolean) => void; onHome: () => void }) {
+export function LandingPage({ onSetup, onHome, onOpenOrgWorkspace }: { onSetup: (examples?: boolean) => void; onHome: () => void; onOpenOrgWorkspace: () => void }) {
   const { t } = useLocale();
   function openSetup(event: MouseEvent<HTMLAnchorElement>, examples: boolean) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -38,6 +38,7 @@ export function LandingPage({ onSetup, onHome }: { onSetup: (examples?: boolean)
             <a href="#workflow" onClick={(event) => jumpTo(event, 'workflow')}>{t('start.workflowTitle')}</a>
             <a href="#field" onClick={(event) => jumpTo(event, 'field')}>{t('site.capabilities')}</a>
           </nav>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={onOpenOrgWorkspace}>{t('org.entryBtn')}</button>
           <LanguageSwitch />
         </div>
       </header>
@@ -96,6 +97,7 @@ export function LandingPage({ onSetup, onHome }: { onSetup: (examples?: boolean)
         <div className="site-wrap">
           <BrandHome onHome={onHome} />
           <p>{t('site.disclosure')}</p>
+          <a href="/privacy.html">{t('site.privacy')}</a>
           <a href="#site-top" onClick={(event) => jumpTo(event, 'site-top')}>{t('site.top')}</a>
         </div>
       </footer>

@@ -13,6 +13,8 @@ import { CoordinatorDashboard } from './features/coordinator/CoordinatorDashboar
 import { LandingPage } from './features/coordinator/LandingPage';
 import { BrandHome } from './ui/BrandHome';
 import { StartScreen } from './features/coordinator/StartScreen';
+import { OrgWorkspace } from './org/OrgWorkspace';
+import { hasPendingEmailSignInLink } from './org/firebaseAuth';
 import { OfflineHandoffCard } from './features/volunteer/OfflineHandoffCard';
 import { useOfflineHandoff } from './features/volunteer/useOfflineHandoff';
 import { VolunteerView } from './features/volunteer/VolunteerView';
@@ -63,6 +65,11 @@ export function App() {
   });
 
   const session = sessions[activeResource];
+  const [orgScreen, setOrgScreen] = useState(
+    () =>
+      new URLSearchParams(location.search).get('screen') === 'org' ||
+      hasPendingEmailSignInLink(),
+  );
   const [surface, setSurface] = useState(() => readSurface(session));
   const [landingRevision, setLandingRevision] = useState(0);
   const [editDirty, setEditDirty] = useState(false);
@@ -139,6 +146,9 @@ export function App() {
     const onPop = () => {
       const distance = workspacePopDistance();
       const params = new URLSearchParams(location.search);
+      const openingOrganization = params.get('screen') === 'org';
+      setOrgScreen(openingOrganization);
+      if (openingOrganization) return;
       const id = params.get('roundId');
       const target = id ? knownRounds.current.get(id) : undefined;
       if (returningToDraft.current) {
@@ -249,7 +259,12 @@ export function App() {
   const render = (workspace?: ReactNode) => (
     <>
       {surface === 'landing' && (
-        <LandingPage key={landingRevision} onSetup={navigateSetup} onHome={navigateHome} />
+        <LandingPage key={landingRevision} onSetup={navigateSetup} onHome={navigateHome} onOpenOrgWorkspace={() => {
+          const url = new URL(location.href);
+          url.searchParams.set('screen', 'org');
+          pushWorkspaceEntry(url);
+          setOrgScreen(true);
+        }} />
       )}
       <div hidden={surface !== 'setup'}>
         <StartScreen
@@ -265,6 +280,19 @@ export function App() {
       <div hidden={showHome}>{workspace}</div>
     </>
   );
+
+  if (orgScreen) {
+    return (
+      <OrgWorkspace
+        onBackToDemo={() => {
+          const url = new URL(location.href);
+          url.searchParams.delete('screen');
+          history.replaceState(null, '', url.toString());
+          setOrgScreen(false);
+        }}
+      />
+    );
+  }
 
   if (!session) return render();
 
